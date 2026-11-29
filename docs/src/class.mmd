@@ -1,0 +1,96 @@
+classDiagram
+  direction LR
+  class Transaction {
+    +BigInt transaction_id
+    +String transaction_type
+    +DateTime event_date
+    +Decimal gross_amount
+    +Decimal fee_amount
+    +Decimal tax_withheld
+    +Decimal net_amount
+    +String currency_code
+    +String status
+    +JSONB metadata
+    +record()
+    +validateNetIdentity()
+  }
+  class CommissionDetail {
+    +String client
+    +String category
+    +Int milestones
+    +Date delivery_date
+  }
+  class DirectSaleDetail {
+    +String product
+    +String sale_channel
+    +Int quantity
+    +String fulfilment
+  }
+  class RoyaltyDetail {
+    +String work_id
+    +String rights_type
+    +String period
+    +String rate_basis
+  }
+  class SubscriptionDetail {
+    +String plan
+    +String billing_period
+    +String subscriber_ref
+  }
+  class GrantDetail {
+    +String grantor
+    +String programme
+    +String award_ref
+    +Date deadline
+  }
+  class BarterDetail {
+    +String item_received
+    +Decimal fair_value
+    +String exchange_ref
+  }
+  class PlatformPayoutDetail {
+    +String platform
+    +String payout_ref
+    +String batch_ref
+  }
+  class Settlement {
+    +BigInt settlement_id
+    +String destination_account
+    +Decimal settled_amount
+    +String currency_code
+    +String reconciliation_status
+    +totalAllocated()
+  }
+  class Allocation {
+    +Decimal allocated_amount
+    +checkLimits()
+    +lockParents()
+  }
+  class CustomFieldDef {
+    +BigInt field_id
+    +String field_name
+    +String transaction_type
+    +String data_type
+  }
+  class CustomFieldValue {
+    +Decimal num_value
+    +String text_value
+    +Date date_value
+    +Boolean bool_value
+  }
+  class Counterparty { +String name }
+  class Channel { +String name }
+
+  Transaction <|-- CommissionDetail
+  Transaction <|-- DirectSaleDetail
+  Transaction <|-- RoyaltyDetail
+  Transaction <|-- SubscriptionDetail
+  Transaction <|-- GrantDetail
+  Transaction <|-- BarterDetail
+  Transaction <|-- PlatformPayoutDetail
+  Transaction "1" --> "0..*" Allocation
+  Settlement "1" --> "0..*" Allocation
+  Transaction "1" --> "0..*" CustomFieldValue
+  CustomFieldDef "1" --> "0..*" CustomFieldValue
+  Counterparty "1" --> "0..*" Transaction
+  Channel "1" --> "0..*" Transaction

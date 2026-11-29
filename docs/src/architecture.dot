@@ -1,0 +1,36 @@
+digraph ARCH {
+  graph [rankdir=TB, nodesep=0.3, ranksep=0.9, fontname="Helvetica", pad=0.4, compound=true, label="Fig 5.1  System Architecture: Creative Ledger", labelloc=t, fontsize=20];
+  node  [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=12, fillcolor="white"];
+  edge  [fontname="Helvetica", fontsize=10, color="#44546a"];
+
+  subgraph cluster_client { label="Presentation tier (browser)"; style="rounded,filled"; fillcolor="#e8eef7"; color="#5b667a"; fontname="Helvetica"; fontsize=13;
+    ui1 [label="HTML pages (Jinja2 templates)\nDashboard | Add transaction | Settlements\nIntegrity tests | Benchmark results"];
+    ui2 [label="Chart.js\n(benchmark charts)"];
+  }
+
+  subgraph cluster_app { label="Application tier (Python 3, Flask)"; style="rounded,filled"; fillcolor="#d7efec"; color="#0b6e69"; fontname="Helvetica"; fontsize=13;
+    r1 [label="Routes\n/  /add  /settlements\n/integrity  /results  /refresh"];
+    r2 [label="Validation\nwhitelist of subtype tables,\ntype conversion, net = gross - fee - tax"];
+    r3 [label="Integrity test runner\n15 invalid inputs,\neach rolled back"];
+    r4 [label="Data access (psycopg2)\nparameterised queries,\none transaction per write"];
+  }
+
+  subgraph cluster_db { label="Data tier (PostgreSQL 15)"; style="rounded,filled"; fillcolor="#f6f0e8"; color="#c0773a"; fontname="Helvetica"; fontsize=13;
+    d1 [label="shared core\ntransactions\n(CHECK: net identity, type, currency)"];
+    d2 [label="CTI subtype tables (7)\ncomposite FK type guard"];
+    d3 [label="constrained JSONB\nmetadata"];
+    d4 [label="EAV-lite\ncustom_field_def / value"];
+    d5 [label="settlement\nsettlements + transaction_settlements"];
+    d6 [label="Triggers\nG2 subtype exists | G3 parent guards\nG4 FOR UPDATE allocation check"];
+    d7 [label="materialized view\nmv_transactions_flat (read model)", style="filled,rounded,dashed"];
+  }
+
+  ui1 -> r1 [label="HTTP GET / POST"];
+  r1 -> ui1 [label="HTML"];
+  ui2 -> ui1 [style=dashed, label="embedded"];
+  r1 -> r2; r1 -> r3; r2 -> r4; r3 -> r4;
+  r4 -> d1 [label="SQL over TCP 5432", lhead=cluster_db];
+  d1 -> d2 [label="1 : 0..1"]; d1 -> d3; d1 -> d4; d1 -> d5;
+  d6 -> d1 [style=dashed]; d6 -> d5 [style=dashed];
+  d1 -> d7 [style=dashed, label="REFRESH"];
+}

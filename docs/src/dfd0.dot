@@ -1,0 +1,15 @@
+digraph DFD0 {
+  graph [rankdir=LR, nodesep=0.9, ranksep=1.6, fontname="Helvetica", pad=0.4, label="Fig 4.2.1  Data Flow Diagram, Level 0 (context)", labelloc=t, fontsize=20];
+  node  [fontname="Helvetica", fontsize=13];
+  edge  [fontname="Helvetica", fontsize=11, color="#44546a"];
+  artist [label="Artist / Creative\nEnterprise Owner", shape=box, style=filled, fillcolor="#e8eef7"];
+  acct   [label="Accountant", shape=box, style=filled, fillcolor="#e8eef7"];
+  dba    [label="Database\nAdministrator", shape=box, style=filled, fillcolor="#e8eef7"];
+  sys    [label="0\nCreative Ledger\nTransaction Management\nSystem", shape=circle, style=filled, fillcolor="#d7efec", width=2.6, fontsize=14];
+  artist -> sys [label="transaction details,\ncustom fields"];
+  sys -> artist [label="saved confirmation,\nvalidation errors"];
+  acct -> sys [label="settlement details,\nallocation requests"];
+  sys -> acct [label="settlement status,\nincome reports"];
+  dba -> sys [label="schema scripts,\nrefresh / test requests"];
+  sys -> dba [label="integrity test results,\nbenchmark results"];
+}

@@ -1,0 +1,43 @@
+digraph DFD1 {
+  graph [rankdir=TB, nodesep=0.5, ranksep=1.0, fontname="Helvetica", pad=0.4, label="Fig 4.2.2  Data Flow Diagram, Level 1", labelloc=t, fontsize=20];
+  node  [fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica", fontsize=10, color="#44546a"];
+  artist [label="Artist", shape=box, style=filled, fillcolor="#e8eef7"];
+  acct   [label="Accountant", shape=box, style=filled, fillcolor="#e8eef7"];
+  dba    [label="DBA", shape=box, style=filled, fillcolor="#e8eef7"];
+
+  p1 [label="1.0\nValidate and record\ntransaction", shape=circle, style=filled, fillcolor="#d7efec", width=1.7];
+  p2 [label="2.0\nRegister\nsettlement", shape=circle, style=filled, fillcolor="#d7efec", width=1.5];
+  p3 [label="3.0\nAllocate transaction\nto settlement", shape=circle, style=filled, fillcolor="#d7efec", width=1.7];
+  p4 [label="4.0\nRefresh read model\nand report", shape=circle, style=filled, fillcolor="#d7efec", width=1.7];
+  p5 [label="5.0\nRun integrity\ntests", shape=circle, style=filled, fillcolor="#d7efec", width=1.5];
+
+  d1 [label="D1  transactions + subtype tables", shape=box, style="rounded", peripheries=1];
+  d2 [label="D2  settlements", shape=box, style="rounded"];
+  d3 [label="D3  transaction_settlements", shape=box, style="rounded"];
+  d4 [label="D4  mv_transactions_flat", shape=box, style="rounded,dashed"];
+  d5 [label="D5  counterparties, channels,\ncustom fields", shape=box, style="rounded"];
+
+  artist -> p1 [label="type, amounts,\nsubtype fields"];
+  p1 -> artist [label="saved / rejected"];
+  d5 -> p1 [label="lookups"];
+  p1 -> d1 [label="core row +\nsubtype row\n(one transaction)"];
+
+  acct -> p2 [label="account, amount,\ncurrency"];
+  p2 -> d2 [label="new settlement"];
+
+  acct -> p3 [label="settlement, transaction,\nallocated amount"];
+  d1 -> p3 [label="net amount,\ncurrency"];
+  d2 -> p3 [label="settled amount,\ncurrency"];
+  p3 -> d3 [label="allocation\n(after locks + checks)"];
+  p3 -> acct [label="accepted / rejected"];
+
+  d1 -> p4 [label="all transactions"];
+  p4 -> d4 [label="refresh"];
+  d4 -> p4;
+  p4 -> acct [label="income reports"];
+
+  dba -> p5 [label="run request"];
+  p5 -> d1 [label="invalid inputs\n(rolled back)", style=dashed];
+  p5 -> dba [label="rejected / accepted\n+ DB message"];
+}

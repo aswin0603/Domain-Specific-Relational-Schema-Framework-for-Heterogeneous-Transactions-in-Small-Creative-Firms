@@ -1,0 +1,49 @@
+digraph ER {
+  graph [rankdir=LR, splines=true, nodesep=0.35, ranksep=1.6, fontname="Helvetica", pad=0.3, label="Fig 4.1  Entity Relationship Diagram: Creative Ledger", labelloc=t, fontsize=20];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, color="#44546a", arrowhead=none];
+
+  transactions [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white">
+    <TR><TD BGCOLOR="#14213d"><FONT COLOR="white"><B>transactions (core)</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> transaction_id</TD></TR>
+    <TR><TD ALIGN="LEFT">transaction_type  <I>(UNIQUE with id)</I></TD></TR>
+    <TR><TD ALIGN="LEFT">event_date, status</TD></TR>
+    <TR><TD ALIGN="LEFT">gross, fee, tax_withheld, net</TD></TR>
+    <TR><TD ALIGN="LEFT">currency_code, external_reference</TD></TR>
+    <TR><TD ALIGN="LEFT">metadata (JSONB)</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> counterparty_id, channel_id</TD></TR></TABLE>>];
+
+  counterparties [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#5b667a"><FONT COLOR="white"><B>counterparties</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> counterparty_id</TD></TR><TR><TD ALIGN="LEFT">name</TD></TR></TABLE>>];
+  channels [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#5b667a"><FONT COLOR="white"><B>channels</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> channel_id</TD></TR><TR><TD ALIGN="LEFT">name</TD></TR></TABLE>>];
+
+  commission_detail [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0b6e69"><FONT COLOR="white"><B>commission_detail</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK/FK</B> transaction_id + type tag</TD></TR><TR><TD ALIGN="LEFT">client, category, milestones, delivery_date</TD></TR></TABLE>>];
+  direct_sale_detail [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0b6e69"><FONT COLOR="white"><B>direct_sale_detail</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK/FK</B> transaction_id + type tag</TD></TR><TR><TD ALIGN="LEFT">product, sale_channel, quantity, fulfilment</TD></TR></TABLE>>];
+  royalty_detail [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0b6e69"><FONT COLOR="white"><B>royalty_detail</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK/FK</B> transaction_id + type tag</TD></TR><TR><TD ALIGN="LEFT">work_id, rights_type, period, rate_basis</TD></TR></TABLE>>];
+  subscription_detail [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0b6e69"><FONT COLOR="white"><B>subscription_detail</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK/FK</B> transaction_id + type tag</TD></TR><TR><TD ALIGN="LEFT">plan, billing_period, subscriber_ref</TD></TR></TABLE>>];
+  grant_detail [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0b6e69"><FONT COLOR="white"><B>grant_detail</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK/FK</B> transaction_id + type tag</TD></TR><TR><TD ALIGN="LEFT">grantor, programme, award_ref, deadline</TD></TR></TABLE>>];
+  barter_detail [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0b6e69"><FONT COLOR="white"><B>barter_detail</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK/FK</B> transaction_id + type tag</TD></TR><TR><TD ALIGN="LEFT">item_received, fair_value, exchange_ref</TD></TR></TABLE>>];
+  platform_payout_detail [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0b6e69"><FONT COLOR="white"><B>platform_payout_detail</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK/FK</B> transaction_id + type tag</TD></TR><TR><TD ALIGN="LEFT">platform, payout_ref, batch_ref</TD></TR></TABLE>>];
+
+  custom_field_def [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#c0773a"><FONT COLOR="white"><B>custom_field_def</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> field_id</TD></TR><TR><TD ALIGN="LEFT">field_name, transaction_type, data_type</TD></TR></TABLE>>];
+  custom_field_value [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#c0773a"><FONT COLOR="white"><B>custom_field_value</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> (field_id, transaction_id)</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> field_id + type, transaction_id + type</TD></TR><TR><TD ALIGN="LEFT">num / text / date / bool value (exactly one)</TD></TR></TABLE>>];
+
+  settlements [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#7a3b8c"><FONT COLOR="white"><B>settlements</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> settlement_id</TD></TR><TR><TD ALIGN="LEFT">initiated_at, cleared_at, destination_account</TD></TR><TR><TD ALIGN="LEFT">settled_amount, currency_code, reconciliation_status</TD></TR></TABLE>>];
+  transaction_settlements [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#7a3b8c"><FONT COLOR="white"><B>transaction_settlements</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK/FK</B> (transaction_id, settlement_id)</TD></TR><TR><TD ALIGN="LEFT">allocated_amount</TD></TR></TABLE>>];
+
+  mv [label=<<TABLE BORDER="1" STYLE="dashed" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#8aa0c4"><B>mv_transactions_flat</B></TD></TR><TR><TD ALIGN="LEFT"><I>derived read model (not a source of truth)</I></TD></TR></TABLE>>];
+
+  counterparties -> transactions [label="1 : N"];
+  channels -> transactions [label="1 : N"];
+  transactions -> commission_detail [label="1 : 0..1"];
+  transactions -> direct_sale_detail [label="1 : 0..1"];
+  transactions -> royalty_detail [label="1 : 0..1"];
+  transactions -> subscription_detail [label="1 : 0..1"];
+  transactions -> grant_detail [label="1 : 0..1"];
+  transactions -> barter_detail [label="1 : 0..1"];
+  transactions -> platform_payout_detail [label="1 : 0..1"];
+  transactions -> custom_field_value [label="1 : N"];
+  custom_field_def -> custom_field_value [label="1 : N"];
+  transactions -> transaction_settlements [label="1 : N"];
+  settlements -> transaction_settlements [label="1 : N"];
+  transactions -> mv [style=dashed, label="derived"];
+}

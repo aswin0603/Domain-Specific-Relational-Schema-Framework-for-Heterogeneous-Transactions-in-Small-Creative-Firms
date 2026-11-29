@@ -1,0 +1,17 @@
+sequenceDiagram
+  autonumber
+  participant A as Session A
+  participant B as Session B
+  participant S as settlements row (limit 1000)
+  participant T as transaction_settlements
+  A->>S: BEGIN, INSERT allocation 600 (trigger: SELECT ... FOR UPDATE)
+  S-->>A: lock granted on settlement, then transaction
+  A->>T: sum of existing allocations = 0, 0 + 600 <= 1000, insert row
+  B->>S: BEGIN, INSERT allocation 600 (trigger: SELECT ... FOR UPDATE)
+  Note over B,S: Session B waits for the settlement row lock
+  A->>T: COMMIT (allocation 600 is now visible)
+  S-->>B: lock granted after A commits
+  B->>T: sum of existing allocations = 600, 600 + 600 > 1000
+  T-->>B: ERROR allocation exceeds settlement
+  B->>B: ROLLBACK
+  Note over A,T: Final total = 600.00, never over-allocated.<br/>Without the locks both sessions passed and totalled 1200.00.

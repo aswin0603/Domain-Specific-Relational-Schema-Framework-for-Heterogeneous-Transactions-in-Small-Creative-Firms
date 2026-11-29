@@ -1,0 +1,32 @@
+digraph UC {
+  graph [rankdir=LR, nodesep=0.35, ranksep=2.2, fontname="Helvetica", pad=0.4, label="Fig 4.3.1  Use Case Diagram", labelloc=t, fontsize=20, newrank=true];
+  node  [fontname="Helvetica", fontsize=12];
+  edge  [arrowhead=none, color="#44546a"];
+
+  artist [label="Artist /\nOwner", shape=box, style=filled, fillcolor="#e8eef7", width=1.2, height=0.8];
+  acct   [label="Accountant", shape=box, style=filled, fillcolor="#e8eef7", width=1.2, height=0.8];
+  dba    [label="DBA /\nAdmin", shape=box, style=filled, fillcolor="#e8eef7", width=1.2, height=0.8];
+
+  subgraph cluster_sys {
+    label="Creative Ledger system"; style="rounded"; color="#14213d"; fontsize=14; fontname="Helvetica";
+    node [shape=ellipse, style=filled, fillcolor="#d7efec"];
+    u1 [label="Record transaction\n(7 types)"];
+    u2 [label="View income dashboard"];
+    u3 [label="Refresh read model"];
+    u4 [label="Create settlement"];
+    u5 [label="Allocate transaction\nto settlement"];
+    u6 [label="Run integrity tests"];
+    u7 [label="View benchmark results"];
+    u8 [label="Load / maintain schema"];
+    v1 [label="Validate input\n(CHECK, FK, triggers)", fillcolor="#f6e6d4"];
+    v2 [label="Lock rows and check\nlimits", fillcolor="#f6e6d4"];
+  }
+
+  artist -> u1; artist -> u2;
+  acct -> u2; acct -> u3; acct -> u4; acct -> u5;
+  dba -> u6; dba -> u7; dba -> u8; dba -> u3;
+  u1 -> v1 [style=dashed, arrowhead=vee, label="<<include>>", fontsize=10];
+  u5 -> v1 [style=dashed, arrowhead=vee, label="<<include>>", fontsize=10];
+  u5 -> v2 [style=dashed, arrowhead=vee, label="<<include>>", fontsize=10];
+  u6 -> v1 [style=dashed, arrowhead=vee, label="<<include>>", fontsize=10];
+}

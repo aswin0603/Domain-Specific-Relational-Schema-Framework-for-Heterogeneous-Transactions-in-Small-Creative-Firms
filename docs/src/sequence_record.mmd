@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  actor U as Artist
+  participant UI as Flask UI (add.html)
+  participant API as Flask route /add
+  participant DB as PostgreSQL
+  U->>UI: Choose type, enter common + subtype fields
+  UI->>API: POST /add
+  API->>API: Whitelist type, convert amounts, net = gross - fee - tax
+  API->>DB: BEGIN
+  API->>DB: INSERT INTO transactions (core row)
+  DB-->>API: transaction_id (CHECKs: net identity, type, currency, metadata)
+  API->>DB: INSERT INTO <type>_detail (subtype row, composite FK type guard)
+  API->>DB: COMMIT
+  DB->>DB: Deferred trigger checks subtype row exists (G2)
+  alt all constraints satisfied
+    DB-->>API: commit OK
+    API-->>UI: Saved transaction #id
+    UI-->>U: Redirect to dashboard
+  else any constraint violated
+    DB-->>API: error (constraint name and detail)
+    API->>DB: ROLLBACK
+    API-->>UI: Show first line of the error
+    UI-->>U: Error message, nothing stored
+  end

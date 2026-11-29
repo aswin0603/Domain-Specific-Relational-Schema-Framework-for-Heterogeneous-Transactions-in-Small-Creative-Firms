@@ -1,0 +1,19 @@
+flowchart TD
+  start([Allocation request: transaction, settlement, amount]) --> ins[INSERT into transaction_settlements]
+  ins --> trig[BEFORE INSERT trigger chk_allocation fires]
+  trig --> l1[1. Lock settlement row FOR UPDATE]
+  l1 --> l2[2. Lock transaction row FOR UPDATE]
+  l2 --> cur{3. Same currency?}
+  cur -- No --> e1[/Reject: currency mismatch/]
+  cur -- Yes --> sums[4. Read existing allocations for settlement and for transaction]
+  sums --> c1{Settlement total + amount <= settled amount?}
+  c1 -- No --> e2[/Reject: exceeds settlement/]
+  c1 -- Yes --> c2{Transaction total + amount <= net amount?}
+  c2 -- No --> e3[/Reject: exceeds transaction net/]
+  c2 -- Yes --> ok[5. Insert allocation row]
+  ok --> commit[Commit releases both locks]
+  e1 --> rb[Rollback, nothing stored]
+  e2 --> rb
+  e3 --> rb
+  commit --> done([Allocation saved])
+  rb --> fail([Allocation rejected])
