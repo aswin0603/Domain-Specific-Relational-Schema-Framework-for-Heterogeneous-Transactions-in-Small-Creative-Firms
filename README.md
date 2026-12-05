@@ -77,7 +77,7 @@ Then open http://127.0.0.1:5000. To run the concurrency test: `python code/tests
 
 The work shows that CTI is a strong foundation when integrity-critical operations and subtype analytics matter, while EAV is best confined to genuinely runtime-defined fields.
 
-## Articles published / References
+## References
 
 1. E. F. Codd, "A relational model of data for large shared data banks," Commun. ACM, vol. 13, no. 6, pp. 377-387, 1970.
 2. M. Fowler, Patterns of Enterprise Application Architecture. Addison-Wesley, 2002.
