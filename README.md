@@ -27,10 +27,10 @@ This project designs and verifies a hybrid PostgreSQL schema: a normalized trans
 
 ### How to run
 
-```
+```cmd
 psql -v ON_ERROR_STOP=1 -d creative -f code/sql/schema.sql
 pip install -r code/requirements.txt
-set DATABASE_URL=postgresql://postgres:<password>@localhost:5432/creative
+set DATABASE_URL=postgresql://postgres:admin@localhost:5432/creative
 python code/app/app.py
 ```
 
